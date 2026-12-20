@@ -120,3 +120,17 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+// Hide sticky booking bar while the in-page booking block is visible
+(function(){
+  var bar=document.querySelector('.book-sticky');
+  if(!bar||!('IntersectionObserver' in window))return;
+  var targets=document.querySelectorAll('.book-top,.book');
+  if(!targets.length)return;
+  var visible=new Set();
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ e.isIntersecting?visible.add(e.target):visible.delete(e.target); });
+    bar.classList.toggle('hide',visible.size>0);
+  },{threshold:0.15});
+  targets.forEach(function(t){io.observe(t);});
+})();
