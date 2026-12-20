@@ -29,7 +29,8 @@ body{
     radial-gradient(rgba(232,80,47,.10) 1.6px,transparent 1.7px),
     var(--bg);
   background-size:auto,auto,auto,26px 26px,auto;
-  background-attachment:fixed;
+  /* no background-attachment:fixed — it forces a full repaint on every
+     scroll frame on mobile and makes scrolling feel laggy */
 }
 a{color:var(--brand-deep);text-underline-offset:3px}
 a:hover{color:var(--coral)}
@@ -41,10 +42,10 @@ header{
   background:var(--header-grad);
   box-shadow:0 6px 24px rgba(30,10,40,.28);
 }
-header::after{content:"";display:block;height:6px;
+header::after{content:"";display:block;height:6px;transition:height .28s ease;
   background:linear-gradient(90deg,var(--sun),var(--coral),var(--pink),var(--purple),var(--blue),var(--brand),var(--sun));
-  background-size:200% 100%; animation:rainbow 14s linear infinite;}
-@keyframes rainbow{to{background-position:200% 0}}
+  /* static gradient: animating background-position repaints the fixed
+     header every frame and adds scroll jank */}
 header .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;max-width:1080px;margin:auto;padding:12px 18px}
 .logo{font-weight:900;font-size:1.45rem;color:#fff;text-decoration:none;letter-spacing:.2px;line-height:1.15}
 .logo::before{content:"🎈 ";font-size:1.3rem}
@@ -266,15 +267,48 @@ body.has-bookbar{padding-bottom:78px}
 }
 
 
-/* compact header + collapse on scroll to slim nav bar */
-header .wrap{transition:padding .22s ease,gap .22s ease}
-.logo,.logo span,nav a{transition:font-size .22s ease,padding .22s ease,opacity .18s ease}
-header.shrunk .wrap{flex-wrap:nowrap;gap:8px;padding:5px 12px;align-items:center}
-header.shrunk .logo{font-size:.95rem;white-space:nowrap}
-header.shrunk .logo::before{font-size:.9rem}
-header.shrunk .logo span{display:none}
+/* Compact header + collapse on scroll to a slim nav bar.
+   The header is FIXED (out of flow) and body::before reserves exactly the
+   expanded header's height (--header-h, measured by mode.js). Collapsing
+   therefore never changes the document height or moves the content —
+   the old sticky in-flow header shrank the page as it collapsed, which
+   fought the scroll position and oscillated around the threshold. */
+:root{--header-h:140px}
+@media(max-width:640px){:root{--header-h:178px}}
+body::before{content:"";display:block;height:var(--header-h)}
+header{position:fixed;inset:0 0 auto 0;transform:translateZ(0)}
+header .wrap{transition:padding .28s cubic-bezier(.22,.61,.36,1),gap .28s cubic-bezier(.22,.61,.36,1)}
+.logo{transform-origin:inline-start center;transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+.logo span{max-height:1.5em;overflow:hidden;opacity:1;
+  transition:max-height .28s cubic-bezier(.22,.61,.36,1),opacity .18s ease}
+nav a{transition:background .18s,padding .28s cubic-bezier(.22,.61,.36,1)}
+/* collapsible rows: fade + slide up while their space closes, all inside
+   the fixed header, so nothing below ever shifts */
+.mode-toggle,.loc-toggle,.site-search{
+  max-height:56px;max-width:460px;opacity:1;transform:translateY(0);visibility:visible;
+  transition:max-height .28s cubic-bezier(.22,.61,.36,1),
+             max-width .28s cubic-bezier(.22,.61,.36,1),
+             opacity .18s ease,transform .28s cubic-bezier(.22,.61,.36,1),
+             padding .28s cubic-bezier(.22,.61,.36,1),
+             border-width .28s cubic-bezier(.22,.61,.36,1),
+             visibility 0s linear 0s}
+header.shrunk .wrap{flex-wrap:nowrap;gap:2px 8px;padding:5px 12px;align-items:center}
+header.shrunk .logo{transform:scale(.82);white-space:nowrap}
+header.shrunk .logo span{max-height:0;opacity:0}
 header.shrunk nav{order:2;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto}
 header.shrunk nav::-webkit-scrollbar{display:none}
-header.shrunk nav a{white-space:nowrap;padding:3px 8px;font-size:.9rem}
-header.shrunk .mode-toggle,header.shrunk .loc-toggle,header.shrunk .site-search{display:none}
+header.shrunk nav a{white-space:nowrap;padding:3px 8px}
+header.shrunk .mode-toggle,header.shrunk .loc-toggle,header.shrunk .site-search{
+  max-height:0;max-width:0;min-width:0;flex:0 0 0;opacity:0;transform:translateY(-8px);
+  padding-top:0;padding-bottom:0;border-width:0;overflow:hidden;
+  visibility:hidden;pointer-events:none;
+  transition:max-height .28s cubic-bezier(.22,.61,.36,1),
+             max-width .28s cubic-bezier(.22,.61,.36,1),
+             opacity .15s ease,transform .28s cubic-bezier(.22,.61,.36,1),
+             padding .28s cubic-bezier(.22,.61,.36,1),
+             border-width .28s cubic-bezier(.22,.61,.36,1),
+             visibility 0s linear .28s}
 header.shrunk::after{height:3px}
+/* applied for one frame when the page loads already scrolled, so the
+   header starts slim instead of visibly collapsing on load */
+header.no-trans,header.no-trans *,header.no-trans::after{transition:none!important}

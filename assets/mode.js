@@ -136,16 +136,55 @@
 })();
 
 
-// Collapse header on scroll: slim bar with logo + nav only
+// Collapse header on scroll: slim bar with logo + nav only.
+// The header is fixed and body::before reserves its expanded height, so
+// collapsing never shifts the page. Hysteresis (shrink past 140px, expand
+// only back under 48px) stops it flapping when scrolling around one
+// threshold; scroll work is rAF-throttled and only touches the DOM when
+// the state actually changes.
 (function(){
   var h=document.querySelector('header'); if(!h)return;
-  var ticking=false;
+  var SHRINK_AT=140, EXPAND_AT=48;
+  var shrunk=false, ticking=false;
+  var collapsible=h.querySelectorAll('.mode-toggle,.loc-toggle,.site-search');
+
+  function measure(){
+    // Reserve the EXPANDED height. Never measure while shrunk or
+    // mid-transition: a wrong spacer height would shift the content.
+    if(shrunk)return;
+    var px=h.offsetHeight;
+    if(px>0)document.documentElement.style.setProperty('--header-h',px+'px');
+  }
+  function setShrunk(next){
+    if(next===shrunk)return;
+    shrunk=next;
+    h.classList.toggle('shrunk',shrunk);
+    collapsible.forEach(function(el){ el.inert=shrunk; });
+    if(!shrunk){
+      // Re-measure once the expand transition has settled (fonts or a
+      // resize while shrunk may have changed the expanded height).
+      setTimeout(measure,320);
+    }
+  }
   function update(){
     ticking=false;
-    h.classList.toggle('shrunk',window.scrollY>90);
+    var y=window.scrollY||0;
+    if(!shrunk&&y>SHRINK_AT)setShrunk(true);
+    else if(shrunk&&y<EXPAND_AT)setShrunk(false);
   }
   window.addEventListener('scroll',function(){
     if(!ticking){ticking=true;requestAnimationFrame(update);}
   },{passive:true});
-  update();
+  window.addEventListener('resize',function(){ measure(); },{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+
+  measure();
+  if((window.scrollY||0)>SHRINK_AT){
+    // Page restored mid-scroll: start slim, no collapse animation.
+    h.classList.add('no-trans');
+    setShrunk(true);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ h.classList.remove('no-trans'); });
+    });
+  }
 })();
