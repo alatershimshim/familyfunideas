@@ -227,3 +227,12 @@ footer p{max-width:70ch}
   article{padding:22px 17px;border-radius:20px}
   h1{font-size:1.7rem}h2{font-size:1.32rem}
 }
+
+/* type badges + filter */
+.badge.type{background:#e3f6ec;color:#14532d;box-shadow:inset 0 0 0 1.5px rgba(20,140,80,.35)}
+.badge.type::before{content:""}
+.type-filter{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.type-filter button{border:2px solid var(--brand,#0a5c5b);background:#fff;color:var(--ink,#222);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font:inherit}
+.type-filter button.on{background:var(--brand,#0a5c5b);color:#fff}
+.card h3:has(a[href*="pealton"])::before,.card h3:has(a[href*="babylon"])::before,.card h3:has(a[href*="kiftzuba"])::before,.card h3:has(a[href*="djump"])::before,.card h3:has(a[href*="ijump"])::before{content:"🤸"}
+.card h3:has(a[href*="childrens-museum-manhattan"])::before,.card h3:has(a[href*="brooklyn-childrens"])::before{content:"🧩"}

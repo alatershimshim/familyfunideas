@@ -1,7 +1,7 @@
 // FamilyFunIdeas: with/without kids toggle + location default (israel | nyc | all) + search
 (function(){
   var MKEY='ffi-mode', LKEY='ffi-location';
-  var mode='kids', loc='all', query='', manualLoc=false;
+  var mode='kids', loc='all', query='', manualLoc=false, type='all';
   try{var m=localStorage.getItem(MKEY); if(m==='adults'||m==='kids')mode=m;}catch(e){}
   try{var l=localStorage.getItem(LKEY); if(l==='israel'||l==='nyc'||l==='all'){loc=l;manualLoc=true;}}catch(e){}
 
@@ -21,6 +21,7 @@
   function cardVisible(el){
     var a=el.getAttribute('data-audience');
     if(a && a!=='both' && a!==mode)return false;
+    if(type!=='all'){var ct=el.getAttribute('data-type'); if(ct&&ct!==type)return false;}
     if(query){
       var t=(el.textContent||'').toLowerCase();
       return t.indexOf(query)!==-1;
@@ -36,6 +37,10 @@
     document.documentElement.dataset.location=loc;
     document.querySelectorAll('[data-set-mode]').forEach(function(b){
       var on=b.getAttribute('data-set-mode')===mode;
+      b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('on',on);
+    });
+    document.querySelectorAll('[data-set-type]').forEach(function(b){
+      var on=b.getAttribute('data-set-type')===type;
       b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('on',on);
     });
     document.querySelectorAll('[data-set-location]').forEach(function(b){
@@ -80,12 +85,19 @@
         apply();
       });
     });
+    document.querySelectorAll('[data-set-type]').forEach(function(b){
+      var on=b.getAttribute('data-set-type')===type;
+      b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('on',on);
+    });
     document.querySelectorAll('[data-set-location]').forEach(function(b){
       b.addEventListener('click',function(){
         loc=b.getAttribute('data-set-location'); manualLoc=true;
         try{localStorage.setItem(LKEY,loc);}catch(e){}
         apply();
       });
+    });
+    document.querySelectorAll('[data-set-type]').forEach(function(b){
+      b.addEventListener('click',function(){type=b.getAttribute('data-set-type');apply();});
     });
     if(input){
       input.addEventListener('input',function(){query=input.value.trim().toLowerCase();apply();});
