@@ -134,3 +134,18 @@
   },{threshold:0.15});
   targets.forEach(function(t){io.observe(t);});
 })();
+
+
+// Collapse header on scroll: slim bar with logo + nav only
+(function(){
+  var h=document.querySelector('header'); if(!h)return;
+  var ticking=false;
+  function update(){
+    ticking=false;
+    h.classList.toggle('shrunk',window.scrollY>90);
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ticking=true;requestAnimationFrame(update);}
+  },{passive:true});
+  update();
+})();

@@ -212,14 +212,19 @@ footer p{max-width:70ch}
 }
 @media(max-width:640px){
   body{font-size:16px}
-  header .wrap{gap:8px;padding:10px 14px}
-  .logo{font-size:1.22rem}.logo span{font-size:.78rem}
-  nav{order:2;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  header::after{height:4px}
+  header .wrap{gap:6px 8px;padding:8px 12px 9px}
+  .logo{font-size:1.05rem;line-height:1.1}
+  .logo::before{font-size:1rem}
+  .logo span{display:inline;font-size:.72rem;font-weight:500;margin-inline-start:6px}
+  nav{order:2;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:0;scrollbar-width:none;font-size:.92rem}
   nav::-webkit-scrollbar{display:none}
-  nav a{white-space:nowrap;padding:5px 10px}
-  .mode-toggle{order:3;flex:1 1 100%}.mode-toggle button{flex:1;padding:8px 6px}
-  .loc-toggle{order:4;flex:1 1 100%}.loc-toggle button{flex:1;padding:8px 4px;font-size:.95rem}
+  nav a{white-space:nowrap;padding:3px 9px}
+  .mode-toggle{order:3;flex:1 1 42%;min-width:0;padding:2px;border-width:1.5px}
+  .loc-toggle{order:4;flex:1.35 1 52%;min-width:0;padding:2px;border-width:1.5px}
+  .mode-toggle button,.loc-toggle button{flex:1;min-height:34px;padding:5px 3px;font-size:.85rem;white-space:nowrap}
   .site-search{order:5;flex:1 1 100%;max-width:none}
+  .site-search input{min-height:36px;padding:6px 14px;font-size:.95rem}
   main{padding:20px 14px 44px}
   .hero{border-radius:22px}
   .hero::before{opacity:.55}
@@ -259,3 +264,17 @@ body.has-bookbar{padding-bottom:78px}
   .book-sticky .btn{flex:1;text-align:center}
   .gyg-widget{padding:14px 10px}
 }
+
+
+/* compact header + collapse on scroll to slim nav bar */
+header .wrap{transition:padding .22s ease,gap .22s ease}
+.logo,.logo span,nav a{transition:font-size .22s ease,padding .22s ease,opacity .18s ease}
+header.shrunk .wrap{flex-wrap:nowrap;gap:8px;padding:5px 12px;align-items:center}
+header.shrunk .logo{font-size:.95rem;white-space:nowrap}
+header.shrunk .logo::before{font-size:.9rem}
+header.shrunk .logo span{display:none}
+header.shrunk nav{order:2;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto}
+header.shrunk nav::-webkit-scrollbar{display:none}
+header.shrunk nav a{white-space:nowrap;padding:3px 8px;font-size:.9rem}
+header.shrunk .mode-toggle,header.shrunk .loc-toggle,header.shrunk .site-search{display:none}
+header.shrunk::after{height:3px}
