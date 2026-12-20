@@ -346,3 +346,15 @@ header.shrunk .mode-toggle button{min-height:30px;padding:3px 10px;font-size:.82
   header.shrunk .mode-toggle button{padding:3px 7px;font-size:.76rem}
   header.shrunk .logo{transform:scale(.78)}
 }
+
+/* QA fixes 2026-12-21e */
+/* status/count message lives in the results area and sticks under the
+   slim collapsed header, so it is visible while scrolled */
+.ffi-status{position:sticky;top:58px;z-index:40;box-shadow:var(--shadow)}
+/* sticky booking bar fully opaque: solid background, no opacity fade
+   (content must never show through it mid-transition) */
+.book-sticky{background:#0a3c3a;opacity:1;visibility:hidden;
+  transition:transform .25s ease,visibility 0s linear .25s}
+html[data-mode="adults"] .book-sticky{background:#2e1030}
+.book-sticky.show{opacity:1;visibility:visible;
+  transition:transform .25s ease,visibility 0s}

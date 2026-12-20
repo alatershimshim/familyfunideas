@@ -67,7 +67,12 @@
     });
     statusEl.appendChild(statusText);
     statusEl.appendChild(clearBtn);
-    main.insertBefore(statusEl,main.firstChild);
+    // Results area, not above the hero: before the type filter (or first
+    // grid). CSS makes it sticky under the slim header, so the count /
+    // empty-state message stays visible while scrolled through results.
+    var anchor=main.querySelector('.type-filter')||main.querySelector('.grid');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(statusEl,anchor);
+    else main.insertBefore(statusEl,main.firstChild);
     return statusEl;
   }
 
@@ -193,8 +198,20 @@
     var params=new URLSearchParams(location.search);
     var q=params.get('q');
     var input=document.getElementById('ffi-search');
-    if(q&&input){input.value=q;query=q.trim().toLowerCase();}
+    // Listing pages (home/sections) have a type filter and live-filter
+    // their cards. Guide/article pages must search the whole site:
+    // typing there must not filter just the related cards on the page —
+    // submitting goes to /?q=... (the form's native GET does this even
+    // without JS; see action="/" name="q" in the header markup).
+    var isListing=!!document.querySelector('.type-filter');
+    if(q&&input&&isListing){input.value=q;query=q.trim().toLowerCase();}
     apply();
+    if(q&&isListing&&statusEl&&statusEl.style.display!=='none'){
+      // Arrived from a guide-page search: bring the results message
+      // (and the results below it) into view under the header.
+      var y=statusEl.getBoundingClientRect().top+(window.scrollY||0)-72;
+      if(y>0)window.scrollTo(0,y);
+    }
     document.querySelectorAll('[data-set-mode]').forEach(function(b){
       b.addEventListener('click',function(){
         mode=b.getAttribute('data-set-mode');
@@ -212,14 +229,13 @@
     document.querySelectorAll('[data-set-type]').forEach(function(b){
       b.addEventListener('click',function(){type=b.getAttribute('data-set-type');apply();});
     });
-    if(input){
+    if(input&&isListing){
       input.addEventListener('input',function(){query=input.value.trim().toLowerCase();apply();});
       var form=input.closest('form');
-      if(form)form.addEventListener('submit',function(ev){
-        ev.preventDefault();
-        if(!document.querySelector('.card'))location.href='/?q='+encodeURIComponent(input.value.trim());
-      });
+      if(form)form.addEventListener('submit',function(ev){ev.preventDefault();});
     }
+    // Non-listing pages: no live filtering, no submit interception —
+    // the form GETs /?q=<term> and the homepage shows site-wide results.
     // Auto-detect country via Cloudflare trace; only when user never picked manually
     if(!manualLoc&&window.fetch){
       fetch('/cdn-cgi/trace').then(function(r){return r.text();}).then(function(t){
