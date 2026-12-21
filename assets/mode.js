@@ -1,3 +1,69 @@
+
+// Language: Hebrew default (Israel), English default for US visitors.
+// Manual HE/EN toggle persisted in localStorage 'ffi-lang'; auto-detect
+// only when the visitor never chose. EN pages live under /en/.
+(function(){
+  var EN_PATHS={'/':1,'/abroad/nyc-with-kids/':1,'/abroad/central-park-kids/':1,
+    '/abroad/brooklyn-bridge-park-kids/':1,'/abroad/childrens-museum-manhattan/':1,
+    '/abroad/brooklyn-childrens-museum/':1,'/adults/nyc-for-couples/':1,
+    '/weekend/this-weekend-2026-12-26/':1,'/weekend/nyc-weekend-december-2026/':1};
+  var path=location.pathname;
+  if(path.slice(-1)!=='/'&&path.indexOf('.')===-1)path+='/';
+  var isEn=path==='/en/'||path.indexOf('/en/')===0;
+  var hePath=isEn?(path.slice(3)||'/'):path;
+  var enPath=EN_PATHS[hePath]?('/en'+(hePath==='/'?'/':hePath)):'/en/';
+  window.__ffiLang=isEn?'en':'he';
+  window.__ffiHePath=hePath; window.__ffiEnPath=enPath;
+  var stored=null;
+  try{stored=localStorage.getItem('ffi-lang');}catch(e){}
+  function go(lang){
+    try{localStorage.setItem('ffi-lang',lang);}catch(e){}
+    var target=lang==='en'?enPath:hePath;
+    if(target!==path)location.href=target+location.search;
+  }
+  window.__ffiSetLang=go;
+  // Respect a stored manual choice on pages that have both versions.
+  if(stored==='en'&&!isEn&&EN_PATHS[hePath]){location.replace(enPath+location.search);return;}
+  if(stored==='he'&&isEn){location.replace(hePath+location.search);return;}
+  if(stored)return;
+  // Auto-detect by country (Cloudflare trace): US -> English, IL -> Hebrew.
+  function auto(lang){
+    if(lang==='en'&&!isEn&&EN_PATHS[hePath])location.replace(enPath+location.search);
+    else if(lang==='he'&&isEn)location.replace(hePath+location.search);
+  }
+  if(window.fetch){
+    fetch('/cdn-cgi/trace').then(function(r){return r.text();}).then(function(t){
+      var mm=t.match(/^loc=([A-Z]{2})$/m);
+      if(!mm)return;
+      if(mm[1]==='US')auto('en');
+      else if(mm[1]==='IL')auto('he');
+    }).catch(function(){});
+  }
+  // Inject HE/EN toggle into the header (works on every page).
+  function inject(){
+    var wrap=document.querySelector('header .wrap');
+    if(!wrap||wrap.querySelector('.lang-toggle'))return;
+    var div=document.createElement('div');
+    div.className='lang-toggle'; div.setAttribute('role','group');
+    div.setAttribute('aria-label',isEn?'Language':'שפה');
+    [['he','עברית'],['en','English']].forEach(function(pair){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=pair[1];
+      b.setAttribute('data-set-lang',pair[0]);
+      var on=(pair[0]==='en')===isEn;
+      b.setAttribute('aria-pressed',on?'true':'false');
+      if(on)b.className='on';
+      b.addEventListener('click',function(){go(pair[0]);});
+      div.appendChild(b);
+    });
+    wrap.appendChild(div);
+    // Header height changed: let the collapse module re-measure.
+    window.dispatchEvent(new Event('resize'));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);
+  else inject();
+})();
+
 // FamilyFunIdeas: with/without kids toggle + location default (israel | nyc | all) + search + type filter
 (function(){
   var MKEY='ffi-mode', LKEY='ffi-location';
@@ -5,8 +71,9 @@
   try{var m=localStorage.getItem(MKEY); if(m==='adults'||m==='kids')mode=m;}catch(e){}
   try{var l=localStorage.getItem(LKEY); if(l==='israel'||l==='nyc'||l==='all'){loc=l;manualLoc=true;}}catch(e){}
 
-  var TYPE_LABELS={trip:'טיול',activity:'פעילות',attraction:'אטרקציה',event:'אירוע',home:'בבית',food:'אוכל וערב',stay:'לינה וסופ״ש'};
-  var LOC_LABELS={israel:'ישראל',nyc:'ניו יורק / ארה״ב',all:'הכל'};
+  var EN=window.__ffiLang==='en';
+  var TYPE_LABELS=EN?{trip:'Trip',activity:'Activity',attraction:'Attraction',event:'Event',home:'At home',food:'Food & evening',stay:'Stay & weekend'}:{trip:'טיול',activity:'פעילות',attraction:'אטרקציה',event:'אירוע',home:'בבית',food:'אוכל וערב',stay:'לינה וסופ״ש'};
+  var LOC_LABELS=EN?{israel:'Israel',nyc:'New York / USA',all:'All'}:{israel:'ישראל',nyc:'ניו יורק / ארה״ב',all:'הכל'};
 
   function guessLoc(){
     try{
@@ -77,6 +144,7 @@
   }
 
   function countLabel(n){
+    if(EN){if(n===0)return 'No guides found';if(n===1)return '1 guide found';return n+' guides found';}
     if(n===0)return 'לא נמצאו מדריכים';
     if(n===1)return 'נמצא מדריך אחד';
     return 'נמצאו '+n+' מדריכים';
@@ -89,39 +157,39 @@
     if(visibleCount>0&&!filtering){statusEl.style.display='none';return;}
     statusEl.style.display='';
     var msg, btnLabel='', btnAction='clear';
+    var modeName=EN?(mode==='kids'?'with kids':'without kids'):(mode==='kids'?'עם ילדים':'בלי ילדים');
     if(visibleCount>0){
       msg=countLabel(visibleCount);
-      if(query)msg+=' עבור ״'+query+'״';
-      if(type!=='all')msg+=' בסינון ״'+(TYPE_LABELS[type]||type)+'״';
+      if(query)msg+=EN?(' for \u201c'+query+'\u201d'):(' עבור ״'+query+'״');
+      if(type!=='all')msg+=EN?(' in \u201c'+(TYPE_LABELS[type]||type)+'\u201d'):(' בסינון ״'+(TYPE_LABELS[type]||type)+'״');
       msg+='.';
-      btnLabel='נקו חיפוש וסינון';
+      btnLabel=EN?'Clear search & filters':'נקו חיפוש וסינון';
     }else{
-      // One clear empty-state message naming the actual cause.
       var anyIgnoringQuery=cards.some(function(c){return cardVisible(c,{query:true});});
       var anyIgnoringType=cards.some(function(c){return cardVisible(c,{type:true});});
       var anyIgnoringLoc=cards.some(function(c){return cardVisible(c,{loc:true});});
       var anyIgnoringMode=cards.some(function(c){return cardVisible(c,{mode:true});});
       if(query){
-        msg='לא נמצאו מדריכים עבור ״'+query+'״';
-        if(type!=='all')msg+=' בסינון ״'+(TYPE_LABELS[type]||type)+'״';
-        if(loc!=='all'&&anyIgnoringLoc)msg+=' במיקום '+LOC_LABELS[loc];
-        msg+='. נסו מילה אחרת או נקו את החיפוש.';
-        btnLabel='נקו חיפוש וסינון';
+        msg=EN?('No guides found for \u201c'+query+'\u201d'):('לא נמצאו מדריכים עבור ״'+query+'״');
+        if(type!=='all')msg+=EN?(' in \u201c'+(TYPE_LABELS[type]||type)+'\u201d'):(' בסינון ״'+(TYPE_LABELS[type]||type)+'״');
+        if(loc!=='all'&&anyIgnoringLoc)msg+=EN?(' in '+LOC_LABELS[loc]):(' במיקום '+LOC_LABELS[loc]);
+        msg+=EN?'. Try another word or clear the search.':'. נסו מילה אחרת או נקו את החיפוש.';
+        btnLabel=EN?'Clear search & filters':'נקו חיפוש וסינון';
       }else if(type!=='all'&&anyIgnoringType){
-        msg='אין מדריכים מסוג ״'+(TYPE_LABELS[type]||type)+'״';
-        if(loc!=='all'&&anyIgnoringLoc)msg+=' במיקום '+LOC_LABELS[loc];
-        msg+=' במצב '+(mode==='kids'?'עם ילדים':'בלי ילדים')+'.';
-        btnLabel='נקו סינון';
+        msg=EN?('No \u201c'+(TYPE_LABELS[type]||type)+'\u201d guides'):('אין מדריכים מסוג ״'+(TYPE_LABELS[type]||type)+'״');
+        if(loc!=='all'&&anyIgnoringLoc)msg+=EN?(' in '+LOC_LABELS[loc]):(' במיקום '+LOC_LABELS[loc]);
+        msg+=EN?(' in '+modeName+' mode.'):(' במצב '+modeName+'.');
+        btnLabel=EN?'Clear filter':'נקו סינון';
       }else if(loc!=='all'&&anyIgnoringLoc){
-        msg='אין מדריכים במיקום '+LOC_LABELS[loc]+' במצב '+(mode==='kids'?'עם ילדים':'בלי ילדים')+'.';
-        btnLabel='הציגו הכל';
+        msg=EN?('No guides in '+LOC_LABELS[loc]+' in '+modeName+' mode.'):('אין מדריכים במיקום '+LOC_LABELS[loc]+' במצב '+modeName+'.');
+        btnLabel=EN?'Show all':'הציגו הכל';
       }else if(anyIgnoringMode){
-        msg='אין כאן מדריכים למצב '+(mode==='kids'?'עם ילדים':'בלי ילדים')+'.';
-        btnLabel='עברו למצב '+(mode==='kids'?'בלי ילדים':'עם ילדים');
+        msg=EN?('No guides here for '+modeName+' mode.'):('אין כאן מדריכים למצב '+modeName+'.');
+        btnLabel=EN?('Switch to '+(mode==='kids'?'without kids':'with kids')):('עברו למצב '+(mode==='kids'?'בלי ילדים':'עם ילדים'));
         btnAction='switch-mode';
       }else{
-        msg='אין מדריכים להצגה כרגע.';
-        btnLabel='נקו חיפוש וסינון';
+        msg=EN?'No guides to show right now.':'אין מדריכים להצגה כרגע.';
+        btnLabel=EN?'Clear search & filters':'נקו חיפוש וסינון';
       }
     }
     statusText.textContent=msg;
@@ -291,7 +359,7 @@
   var h=document.querySelector('header'); if(!h)return;
   var SHRINK_AT=140, EXPAND_AT=48;
   var shrunk=false, ticking=false;
-  var collapsible=h.querySelectorAll('.loc-toggle,.site-search');
+  var collapsible=h.querySelectorAll('.loc-toggle,.site-search,.lang-toggle');
 
   function measure(){
     // Reserve the EXPANDED height. Never measure while shrunk or

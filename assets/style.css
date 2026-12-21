@@ -358,3 +358,14 @@ header.shrunk .mode-toggle button{min-height:30px;padding:3px 10px;font-size:.82
 html[data-mode="adults"] .book-sticky{background:#2e1030}
 .book-sticky.show{opacity:1;visibility:visible;
   transition:transform .25s ease,visibility 0s}
+
+/* Language toggle HE/EN (injected by mode.js) */
+.lang-toggle{display:flex;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:3px;gap:3px}
+.lang-toggle button{border:0;background:transparent;color:#fff;font:inherit;font-weight:800;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:44px;transition:background .18s,color .18s}
+.lang-toggle button:hover{background:rgba(255,255,255,.2)}
+.lang-toggle button.on{background:#fff;color:var(--brand-deep);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+header.shrunk .lang-toggle{max-height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0;border-width:0;pointer-events:none}
+@media (max-width:720px){
+  .lang-toggle{order:5;flex:1 1 100%;justify-content:center;padding:2px;border-width:1.5px}
+  .lang-toggle button{flex:1;min-height:34px;padding:5px 3px;font-size:.85rem;white-space:nowrap}
+}
