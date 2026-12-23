@@ -96,7 +96,7 @@ article li{margin:.35em 0}
 .hero.adults{background:var(--hero-grad)}
 .hero.adults::before{content:"🌙 🍷 ✨ 🎭 🌆"}
 html[data-mode="adults"] .hero::before{content:"🌙 🍷 ✨ 🎭 🌆"}
-.hero h1{font-size:clamp(1.9rem,5.5vw,3rem);margin:0 0 .35em;text-shadow:0 2px 14px rgba(0,0,0,.25);max-width:16ch}
+.hero h1,.hero .hero-h1{font-size:clamp(1.9rem,5.5vw,3rem);margin:0 0 .35em;text-shadow:0 2px 14px rgba(0,0,0,.25);max-width:16ch}
 .hero p{font-size:1.12rem;max-width:56ch;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.2)}
 
 /* ---------- Cards ---------- */
