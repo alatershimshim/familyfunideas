@@ -1,5 +1,6 @@
 
-// Language: Hebrew default (Israel), English default for US visitors.
+// Language: Hebrew default; US visitors get a suggestion bar to English
+// (no forced redirect — see suggest() below).
 // Manual HE/EN toggle persisted in localStorage 'ffi-lang'; auto-detect
 // only when the visitor never chose. EN pages live under /en/.
 (function(){
@@ -26,17 +27,32 @@
   if(stored==='en'&&!isEn&&EN_PATHS[hePath]){location.replace(enPath+location.search);return;}
   if(stored==='he'&&isEn){location.replace(hePath+location.search);return;}
   if(stored)return;
-  // Auto-detect by country (Cloudflare trace): US -> English, IL -> Hebrew.
-  function auto(lang){
-    if(lang==='en'&&!isEn&&EN_PATHS[hePath])location.replace(enPath+location.search);
-    else if(lang==='he'&&isEn)location.replace(hePath+location.search);
+  // No automatic language redirect (SEO: Googlebot crawls from the US, so
+  // forced redirects made Hebrew pages report as "Page with redirect" /
+  // alternate-canonical in Search Console, and Google advises hreflang +
+  // user choice instead). Suggest the other language; the visitor decides.
+  function suggest(lang){
+    var target=lang==='en'?enPath:hePath;
+    if(target===path)return;
+    if(lang==='en'&&!EN_PATHS[hePath])return;
+    var bar=document.createElement('div');
+    bar.className='lang-suggest'; bar.setAttribute('role','region');
+    bar.setAttribute('aria-label',lang==='en'?'Language suggestion':'הצעת שפה');
+    var a=document.createElement('a'); a.href=target+location.search;
+    a.textContent=lang==='en'?'View this page in English':'צפו בעמוד זה בעברית';
+    a.addEventListener('click',function(){try{localStorage.setItem('ffi-lang',lang);}catch(e){}});
+    var x=document.createElement('button'); x.type='button';
+    x.textContent='\u00d7'; x.setAttribute('aria-label',lang==='en'?'Dismiss':'סגירה');
+    x.addEventListener('click',function(){bar.remove();});
+    bar.appendChild(a); bar.appendChild(x);
+    document.body.insertBefore(bar,document.body.firstChild);
   }
   if(window.fetch){
     fetch('/cdn-cgi/trace').then(function(r){return r.text();}).then(function(t){
       var mm=t.match(/^loc=([A-Z]{2})$/m);
       if(!mm)return;
-      if(mm[1]==='US')auto('en');
-      else if(mm[1]==='IL')auto('he');
+      if(mm[1]==='US'&&!isEn)suggest('en');
+      else if(mm[1]==='IL'&&isEn)suggest('he');
     }).catch(function(){});
   }
   // Inject HE/EN toggle into the header (works on every page).

@@ -369,3 +369,7 @@ header.shrunk .lang-toggle{max-height:0;opacity:0;overflow:hidden;padding-top:0;
   .lang-toggle{order:5;flex:1 1 100%;justify-content:center;padding:2px;border-width:1.5px}
   .lang-toggle button{flex:1;min-height:34px;padding:5px 3px;font-size:.85rem;white-space:nowrap}
 }
+
+.lang-suggest{display:flex;gap:.75rem;align-items:center;justify-content:center;padding:.5rem 1rem;background:#0b5fa5;color:#fff;font-size:.95rem}
+.lang-suggest a{color:#fff;font-weight:700}
+.lang-suggest button{background:none;border:0;color:#fff;font-size:1.2rem;cursor:pointer;line-height:1;padding:.1rem .4rem}
