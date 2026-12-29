@@ -7,7 +7,7 @@
   var EN_PATHS={'/':1,'/abroad/nyc-with-kids/':1,'/abroad/central-park-kids/':1,
     '/abroad/brooklyn-bridge-park-kids/':1,'/abroad/childrens-museum-manhattan/':1,
     '/abroad/brooklyn-childrens-museum/':1,'/adults/nyc-for-couples/':1,
-    '/weekend/this-weekend-2026-12-26/':1,'/weekend/nyc-weekend-december-2026/':1};
+    '/weekend/this-weekend/':1,'/weekend/nyc-weekend-december-2026/':1};
   var path=location.pathname;
   if(path.slice(-1)!=='/'&&path.indexOf('.')===-1)path+='/';
   var isEn=path==='/en/'||path.indexOf('/en/')===0;
